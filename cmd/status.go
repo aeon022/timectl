@@ -1,11 +1,16 @@
 package cmd
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"github.com/aeon022/timectl/internal/models"
 	"github.com/spf13/cobra"
 )
+
+var statusJSON bool
+
+func init() { statusCmd.Flags().BoolVar(&statusJSON, "json", false, "Output as JSON") }
 
 var statusCmd = &cobra.Command{
 	Use:   "status",
@@ -20,6 +25,14 @@ var statusCmd = &cobra.Command{
 		running, err := s.Running()
 		if err != nil {
 			return err
+		}
+
+		if statusJSON {
+			out := map[string]any{"running": running != nil}
+			if running != nil {
+				out["task"], out["project"], out["started_at"] = running.Task, running.Project, running.StartedAt
+			}
+			return json.NewEncoder(cmd.OutOrStdout()).Encode(out)
 		}
 
 		if running == nil {
