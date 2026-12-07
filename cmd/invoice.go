@@ -145,7 +145,7 @@ If no rate is set, amounts are shown as "$0.00".`,
 		}
 
 		if invoiceOutput != "" {
-			if err := os.WriteFile(invoiceOutput, []byte(b.String()), 0o644); err != nil {
+			if err := os.WriteFile(invoiceOutput, []byte(b.String()), 0o600); err != nil {
 				return fmt.Errorf("write %s: %w", invoiceOutput, err)
 			}
 			fmt.Fprintf(os.Stderr, "Wrote invoice → %s\n", invoiceOutput)
