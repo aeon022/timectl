@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"github.com/aeon022/missionctl-core/theme"
 	"os"
 	"os/exec"
 	"strconv"
@@ -37,7 +38,7 @@ const (
 const focusReloadAfter = 5 * time.Second
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(doRefresh(m.store), tick(), cmdLoadHeat(m.store), idleCheckTick())
+	return tea.Batch(theme.WatchCmd(), doRefresh(m.store), tick(), cmdLoadHeat(m.store), idleCheckTick())
 }
 
 func tick() tea.Cmd {
@@ -138,6 +139,9 @@ func cmdLoadHeat(s *store.Store) tea.Cmd {
 // ── Update ───────────────────────────────────────────────────────────────────
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if c, ok := theme.Watch(msg); ok {
+		return m, c
+	}
 	switch msg := msg.(type) {
 
 	case tea.WindowSizeMsg:
